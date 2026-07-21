@@ -1,0 +1,202 @@
+{
+ "meta": {
+  "as_of": "2026-07-15T20:20:11",
+  "month": "2026-07",
+  "uw_mode_requested": "on",
+  "uw_used": true,
+  "uw_skip_reason": null,
+  "uw_daily_req_count": "65",
+  "fred_source": "fredgraph.csv (keyless)",
+  "note": "anonymized section is date-free by design; classify from it only",
+  "errors": {}
+ },
+ "anonymized": {
+  "indicators": [
+   {
+    "pillar": "growth",
+    "indicator": "payrolls_3m_annualized",
+    "unit": "%",
+    "value": 0.84,
+    "chg_3m": 0.29,
+    "chg_12m": 0.59,
+    "z_10y": -0.07
+   },
+   {
+    "pillar": "growth",
+    "indicator": "unemployment_rate",
+    "unit": "%",
+    "value": 4.2,
+    "chg_3m": -0.1,
+    "chg_12m": -0.1,
+    "z_10y": -0.21
+   },
+   {
+    "pillar": "growth",
+    "indicator": "sahm_gap",
+    "unit": "pp",
+    "value": 0.07,
+    "chg_3m": -0.17,
+    "chg_12m": -0.27,
+    "z_10y": -0.3
+   },
+   {
+    "pillar": "growth",
+    "indicator": "initial_claims",
+    "unit": "% y/y",
+    "value": -2.93,
+    "chg_3m": 5.04,
+    "chg_12m": 3.7,
+    "z_10y": -0.2
+   },
+   {
+    "pillar": "growth",
+    "indicator": "industrial_production",
+    "unit": "% y/y",
+    "value": 1.67,
+    "chg_3m": 0.83,
+    "chg_12m": 1.56,
+    "z_10y": 0.35
+   },
+   {
+    "pillar": "growth",
+    "indicator": "real_retail_sales",
+    "unit": "% y/y",
+    "value": 1.38,
+    "chg_3m": -0.13,
+    "chg_12m": -1.3,
+    "z_10y": -0.13
+   },
+   {
+    "pillar": "inflation",
+    "indicator": "core_pce",
+    "unit": "% y/y",
+    "value": 3.41,
+    "chg_3m": 0.36,
+    "chg_12m": 0.63,
+    "z_10y": 0.49
+   },
+   {
+    "pillar": "inflation",
+    "indicator": "core_pce_3m_annualized",
+    "unit": "%",
+    "value": 3.52,
+    "chg_3m": -1.24,
+    "chg_12m": 1.45,
+    "z_10y": 0.44
+   },
+   {
+    "pillar": "inflation",
+    "indicator": "headline_cpi",
+    "unit": "% y/y",
+    "value": 3.73,
+    "chg_3m": 0.41,
+    "chg_12m": 1.35,
+    "z_10y": 0.23
+   },
+   {
+    "pillar": "inflation",
+    "indicator": "breakeven_5y5y_fwd",
+    "unit": "%",
+    "value": 2.22,
+    "chg_3m": -0.03,
+    "chg_12m": -0.1,
+    "z_10y": 0.48
+   },
+   {
+    "pillar": "policy",
+    "indicator": "fed_funds_rate",
+    "unit": "%",
+    "value": 3.62,
+    "chg_3m": -0.02,
+    "chg_12m": -0.71,
+    "z_10y": 0.65
+   },
+   {
+    "pillar": "policy",
+    "indicator": "curve_2s10s",
+    "unit": "pp",
+    "value": 0.4,
+    "chg_3m": -0.12,
+    "chg_12m": -0.03,
+    "z_10y": 0.09
+   },
+   {
+    "pillar": "policy",
+    "indicator": "real_10y_yield",
+    "unit": "%",
+    "value": 2.36,
+    "chg_3m": 0.42,
+    "chg_12m": 0.38,
+    "z_10y": 1.54
+   },
+   {
+    "pillar": "stress",
+    "indicator": "hy_oas",
+    "unit": "pp",
+    "value": 2.72,
+    "chg_3m": -0.11,
+    "chg_12m": -0.14,
+    "z_10y": -1.07
+   },
+   {
+    "pillar": "stress",
+    "indicator": "vix_monthly_avg",
+    "unit": "index",
+    "value": 16.17,
+    "chg_3m": -3.64,
+    "chg_12m": -0.21,
+    "z_10y": -0.36
+   },
+   {
+    "pillar": "stress",
+    "indicator": "financial_conditions_nfci",
+    "unit": "index, 0=avg",
+    "value": -0.53,
+    "chg_3m": -0.06,
+    "chg_12m": -0.02,
+    "z_10y": -0.48
+   }
+  ],
+  "market": {
+   "spy_ret_3m_pct": 10.14,
+   "spy_ret_12m_pct": 22.2,
+   "tlt_ret_3m_pct": -1.73,
+   "gld_ret_3m_pct": -14.44,
+   "usd_uup_ret_3m_pct": 3.47,
+   "spy_drawdown_from_52w_high_pct": -0.51,
+   "cyclicals_vs_defensives_3m_pct": -0.43
+  },
+  "positioning": {
+   "put_call_premium_ratio_5d": 0.67,
+   "put_call_premium_ratio_z": -0.16,
+   "tide_net_call_minus_put_prem_usd_m": -191.1,
+   "etf_net_flow_5d_usd_m": {
+    "SPY": 5182.1,
+    "HYG": -1184.0,
+    "TLT": 1318.8,
+    "GLD": 300.9,
+    "XLK": 322.8,
+    "XLE": -132.3,
+    "XLF": -221.6,
+    "XLU": -77.2
+   },
+   "etf_net_flow_21d_usd_m": {
+    "SPY": -4437.4,
+    "HYG": -704.0,
+    "TLT": 746.7,
+    "GLD": -1104.3,
+    "XLK": -669.5,
+    "XLE": -883.2,
+    "XLF": 1135.2,
+    "XLU": 513.1
+   },
+   "insider_buy_sell_notional_ratio_21d": 0.04,
+   "riskoff_modifier": {
+    "shift_pts": 3,
+    "rules_triggered": [
+     "intraday tide: net put premium dominating"
+    ]
+   }
+  }
+ }
+}

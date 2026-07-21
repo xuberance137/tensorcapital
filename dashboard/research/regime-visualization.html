@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Macro Regime Monitor</title>
+<style>
+  .viz-root {
+    --surface-1: #fcfcfb; --page: #f9f9f7;
+    --ink-1: #0b0b0b; --ink-2: #52514e; --ink-muted: #898781;
+    --grid: #e1e0d9; --baseline: #c3c2b7; --ring: rgba(11,11,11,0.10);
+    --goldilocks: #1baf7a; --reflation: #eda100;
+    --stagflation: #e34948; --riskoff: #2a78d6;
+  }
+  @media (prefers-color-scheme: dark) {
+    .viz-root {
+      --surface-1: #1a1a19; --page: #0d0d0d;
+      --ink-1: #ffffff; --ink-2: #c3c2b7; --ink-muted: #898781;
+      --grid: #2c2c2a; --baseline: #383835; --ring: rgba(255,255,255,0.10);
+      --goldilocks: #199e70; --reflation: #c98500;
+      --stagflation: #e66767; --riskoff: #3987e5;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--page); }
+  .viz-root {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--ink-1); background: var(--page);
+    max-width: 1100px; margin: 0 auto; padding: 24px 20px 40px;
+  }
+  h1 { font-size: 20px; font-weight: 650; }
+  .sub { color: var(--ink-2); font-size: 13px; margin-top: 4px; }
+  .controls { display: flex; gap: 8px; align-items: center; margin: 18px 0 12px; flex-wrap: wrap; }
+  .controls button {
+    font: inherit; font-size: 13px; padding: 6px 14px; cursor: pointer;
+    background: var(--surface-1); color: var(--ink-1);
+    border: 1px solid var(--ring); border-radius: 6px;
+  }
+  .controls button[aria-pressed="true"] { border-color: var(--ink-1); font-weight: 650; }
+  .month-readout { margin-left: auto; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .panel { background: var(--surface-1); border: 1px solid var(--ring); border-radius: 10px; padding: 14px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 560px) 1fr; gap: 16px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .side h2 { font-size: 12px; font-weight: 600; color: var(--ink-muted); text-transform: uppercase; letter-spacing: .04em; }
+  .hero { font-size: 34px; font-weight: 700; margin: 6px 0 2px; }
+  .hero-sub { font-size: 13px; color: var(--ink-2); margin-bottom: 14px; }
+  .pbar { display: grid; grid-template-columns: 92px 1fr 44px; gap: 8px; align-items: center; font-size: 12.5px; margin: 7px 0; }
+  .pbar .track { height: 10px; background: var(--grid); border-radius: 4px; overflow: hidden; }
+  .pbar .fill { height: 100%; border-radius: 4px; }
+  .pbar .val { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+  .macro-note { font-size: 11.5px; color: var(--ink-muted); margin-top: 12px; }
+  .legend { display: flex; gap: 18px; margin: 14px 2px; flex-wrap: wrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-2); }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  svg text { font-family: inherit; }
+  .tooltip {
+    position: fixed; pointer-events: none; z-index: 10; display: none;
+    background: var(--surface-1); color: var(--ink-1); border: 1px solid var(--ring);
+    border-radius: 8px; padding: 10px 12px; font-size: 12px; line-height: 1.5;
+    box-shadow: 0 4px 14px rgba(0,0,0,.14); max-width: 260px;
+  }
+  table.data { border-collapse: collapse; width: 100%; font-size: 12.5px; margin-top: 10px; }
+  table.data th, table.data td { padding: 6px 10px; text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--grid); }
+  table.data th:first-child, table.data td:first-child { text-align: left; }
+  table.data th { color: var(--ink-muted); font-weight: 600; }
+  .footer { font-size: 11.5px; color: var(--ink-muted); margin-top: 18px; line-height: 1.6; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+  <h1>Macro Regime Monitor</h1>
+  <div class="sub" id="subtitle"></div>
+
+  <div class="controls" role="group" aria-label="View mode">
+    <button id="btn-play" aria-pressed="false">▶ Animate</button>
+    <button id="btn-path" aria-pressed="true">Full path</button>
+    <button id="btn-year" aria-pressed="false">By year</button>
+    <button id="btn-table" aria-pressed="false">Table</button>
+    <span class="month-readout" id="readout"></span>
+  </div>
+
+  <div class="grid" id="chart-area">
+    <div class="panel"><div id="quadrant"></div></div>
+    <div class="panel side">
+      <h2>Model state</h2>
+      <div class="hero" id="hero-regime"></div>
+      <div class="hero-sub" id="hero-sub"></div>
+      <div id="pbars"></div>
+      <div class="macro-note" id="macro-note"></div>
+    </div>
+  </div>
+
+  <div class="legend" id="legend"></div>
+
+  <div class="panel" style="margin-top:4px"><div id="ribbon"></div></div>
+
+  <div class="panel hidden" id="table-panel" style="margin-top:16px"></div>
+
+  <div class="footer">
+    FACTS: regime probabilities from <code>regime_history.csv</code> (ensemble model; July 2026 shown from the
+    UW-informed variant — the public-data variant appears in the tooltip). Growth = z-score of industrial-production
+    YoY (FRED INDPRO, 10-yr window); Inflation = core CPI YoY minus 2% target (FRED CPILFESL); both 3-month smoothed.
+    <b>Axes are centered on the displayed period's medians</b> — the origin means "typical conditions for this window,"
+    so quadrant crossings show relative regime rotation (core CPI stayed above target all period; absolute centering
+    would pin the path in one quadrant). Tooltips carry the absolute values.
+    INFERENCE: quadrant labels, transition markers (argmax flips persisting ≥ 2 months), and the regime coloring itself.
+    Marker opacity encodes model confidence. Latest macro month may lag the regime month (noted per point).
+  </div>
+</div>
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const DATA = /*DATA_START*/{"generated": "2026-07-16", "macro_through": "2026-05", "months": [{"m": "2025-01", "p": {"goldilocks": 26.7, "reflation": 43.3, "stagflation": 18.3, "risk_off": 11.7}, "dom": "reflation", "conf": 56.7, "ambiguous": false, "growth": -0.34, "infl": 0.443, "growth_abs": -0.12, "infl_abs": 1.261, "macro_asof": "2025-01", "gi": 0}, {"m": "2025-02", "p": {"goldilocks": 46.0, "reflation": 32.7, "stagflation": 12.7, "risk_off": 8.7}, "dom": "goldilocks", "conf": 55.0, "ambiguous": false, "growth": -0.141, "infl": 0.394, "growth_abs": 0.079, "infl_abs": 1.211, "macro_asof": "2025-02", "gi": 1}, {"m": "2025-03", "p": {"goldilocks": 47.7, "reflation": 8.7, "stagflation": 23.0, "risk_off": 20.7}, "dom": "goldilocks", "conf": 55.0, "ambiguous": false, "growth": -0.069, "infl": 0.259, "growth_abs": 0.151, "infl_abs": 1.076, "macro_asof": "2025-03", "gi": 2}, {"m": "2025-04", "p": {"goldilocks": 4.7, "reflation": 7.0, "stagflation": 52.3, "risk_off": 36.0}, "dom": "stagflation", "conf": 60.7, "ambiguous": false, "growth": -0.066, "infl": 0.09, "growth_abs": 0.154, "infl_abs": 0.907, "macro_asof": "2025-04", "gi": 3}, {"m": "2025-05", "p": {"goldilocks": 5.0, "reflation": 7.3, "stagflation": 38.3, "risk_off": 49.3}, "dom": "risk_off", "conf": 60.0, "ambiguous": false, "growth": -0.126, "infl": -0.034, "growth_abs": 0.094, "infl_abs": 0.784, "macro_asof": "2025-05", "gi": 4}, {"m": "2025-06", "p": {"goldilocks": 13.3, "reflation": 11.7, "stagflation": 45.0, "risk_off": 30.0}, "dom": "stagflation", "conf": 55.0, "ambiguous": false, "growth": -0.126, "infl": 0.0, "growth_abs": 0.094, "infl_abs": 0.818, "macro_asof": "2025-06", "gi": 5}, {"m": "2025-07", "p": {"goldilocks": 55.0, "reflation": 15.7, "stagflation": 16.0, "risk_off": 13.3}, "dom": "goldilocks", "conf": 58.3, "ambiguous": false, "growth": -0.039, "infl": 0.093, "growth_abs": 0.181, "infl_abs": 0.91, "macro_asof": "2025-07", "gi": 6}, {"m": "2025-08", "p": {"goldilocks": 44.0, "reflation": 26.7, "stagflation": 18.7, "risk_off": 10.7}, "dom": "goldilocks", "conf": 55.0, "ambiguous": false, "growth": 0.053, "infl": 0.208, "growth_abs": 0.273, "infl_abs": 1.026, "macro_asof": "2025-08", "gi": 7}, {"m": "2025-09", "p": {"goldilocks": 30.0, "reflation": 23.3, "stagflation": 35.0, "risk_off": 11.7}, "dom": "stagflation", "conf": 50.0, "ambiguous": false, "growth": 0.16, "infl": 0.245, "growth_abs": 0.38, "infl_abs": 1.062, "macro_asof": "2025-09", "gi": 8}, {"m": "2025-10", "p": {"goldilocks": 25.0, "reflation": 30.7, "stagflation": 33.7, "risk_off": 10.7}, "dom": "stagflation", "conf": 43.3, "ambiguous": false, "growth": 0.147, "infl": 0.245, "growth_abs": 0.367, "infl_abs": 1.062, "macro_asof": "2025-09", "gi": 9}, {"m": "2025-11", "p": {"goldilocks": 34.0, "reflation": 26.7, "stagflation": 29.3, "risk_off": 10.0}, "dom": "goldilocks", "conf": 46.7, "ambiguous": false, "growth": 0.195, "infl": 0.093, "growth_abs": 0.415, "infl_abs": 0.91, "macro_asof": "2025-11", "gi": 10}, {"m": "2025-12", "p": {"goldilocks": 38.3, "reflation": 10.0, "stagflation": 30.0, "risk_off": 21.7}, "dom": "goldilocks", "conf": 48.3, "ambiguous": false, "growth": 0.136, "infl": -0.062, "growth_abs": 0.356, "infl_abs": 0.755, "macro_asof": "2025-12", "gi": 11}, {"m": "2026-01", "p": {"goldilocks": 44.7, "reflation": 9.3, "stagflation": 27.7, "risk_off": 18.3}, "dom": "goldilocks", "conf": 55.0, "ambiguous": false, "growth": 0.077, "infl": -0.232, "growth_abs": 0.297, "infl_abs": 0.586, "macro_asof": "2026-01", "gi": 12}, {"m": "2026-02", "p": {"goldilocks": 15.7, "reflation": 9.3, "stagflation": 53.3, "risk_off": 21.7}, "dom": "stagflation", "conf": 55.0, "ambiguous": false, "growth": 0.0, "infl": -0.274, "growth_abs": 0.22, "infl_abs": 0.544, "macro_asof": "2026-02", "gi": 13}, {"m": "2026-03", "p": {"goldilocks": 11.7, "reflation": 11.3, "stagflation": 57.0, "risk_off": 20.0}, "dom": "stagflation", "conf": 56.7, "ambiguous": false, "growth": -0.049, "infl": -0.289, "growth_abs": 0.171, "infl_abs": 0.529, "macro_asof": "2026-03", "gi": 14}, {"m": "2026-04", "p": {"goldilocks": 5.0, "reflation": 8.7, "stagflation": 55.7, "risk_off": 30.7}, "dom": "stagflation", "conf": 62.3, "ambiguous": false, "growth": -0.023, "infl": -0.212, "growth_abs": 0.197, "infl_abs": 0.606, "macro_asof": "2026-04", "gi": 15}, {"m": "2026-05", "p": {"goldilocks": 10.0, "reflation": 27.3, "stagflation": 46.0, "risk_off": 16.7}, "dom": "stagflation", "conf": 55.0, "ambiguous": false, "growth": 0.046, "infl": -0.095, "growth_abs": 0.266, "infl_abs": 0.723, "macro_asof": "2026-05", "gi": 16}, {"m": "2026-06", "p": {"goldilocks": 12.0, "reflation": 46.7, "stagflation": 30.0, "risk_off": 11.3}, "dom": "reflation", "conf": 55.0, "ambiguous": false, "growth": 0.046, "infl": -0.107, "growth_abs": 0.266, "infl_abs": 0.711, "macro_asof": "2026-05", "gi": 17}, {"m": "2026-07", "p": {"goldilocks": 17.4, "reflation": 41.9, "stagflation": 27.1, "risk_off": 13.7}, "dom": "reflation", "conf": 53.5, "ambiguous": false, "growth": 0.046, "infl": -0.107, "growth_abs": 0.266, "infl_abs": 0.711, "macro_asof": "2026-05", "alt": {"dom": "reflation", "conf": 55.0}, "gi": 18}], "transitions": [{"i": 1, "to": "goldilocks", "frm": "reflation"}, {"i": 6, "to": "goldilocks", "frm": "stagflation"}, {"i": 8, "to": "stagflation", "frm": "goldilocks"}, {"i": 10, "to": "goldilocks", "frm": "stagflation"}, {"i": 13, "to": "stagflation", "frm": "goldilocks"}, {"i": 17, "to": "reflation", "frm": "stagflation"}]}/*DATA_END*/;
+
+const REGIMES = [
+  { key: "goldilocks",  label: "Goldilocks",  cssVar: "--goldilocks"  },
+  { key: "reflation",   label: "Reflation",   cssVar: "--reflation"   },
+  { key: "stagflation", label: "Stagflation", cssVar: "--stagflation" },
+  { key: "risk_off",    label: "Risk-Off",    cssVar: "--riskoff"     },
+];
+const css = v => getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(v).trim();
+const color = key => css(REGIMES.find(r => r.key === key).cssVar);
+const fmtM = m => { const [y, mo] = m.split("-"); return ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+mo-1] + " ’" + y.slice(2); };
+const confOpacity = c => Math.max(0.5, Math.min(1, 0.5 + (c - 40) / 50));
+
+const M = DATA.months;
+let cur = M.length - 1;
+let mode = "path";           // play | path | year
+let timer = null;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- quadrant geometry ---------- */
+const QW = 530, QH = 470, QP = { t: 26, r: 18, b: 40, l: 46 };
+function extent(vals, pad) {
+  const lo = Math.min(...vals), hi = Math.max(...vals);
+  const m = Math.max(Math.abs(lo), Math.abs(hi)) * pad;
+  return [-m, m];
+}
+const xExt = extent(M.map(d => d.infl), 1.25), yExt = extent(M.map(d => d.growth), 1.25);
+const qx = v => QP.l + (v - xExt[0]) / (xExt[1] - xExt[0]) * (QW - QP.l - QP.r);
+const qy = v => QP.t + (yExt[1] - v) / (yExt[1] - yExt[0]) * (QH - QP.t - QP.b);
+
+function quadrantSvg(months, idx, opts) {
+  const showTrail = opts.trail, showFull = opts.full;
+  const x0 = qx(0), y0 = qy(0);
+  const L = QP.l, R = QW - QP.r, T = QP.t, B = QH - QP.b;
+  let s = `<svg viewBox="0 0 ${QW} ${QH}" width="100%" role="img" aria-label="Growth versus inflation quadrant">`;
+  // faint regime tints per canonical quadrant
+  const tint = (x, y, w, h, key) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${color(key)}" opacity="0.055"/>`;
+  s += tint(L, T, x0 - L, y0 - T, "goldilocks") + tint(x0, T, R - x0, y0 - T, "reflation")
+     + tint(x0, y0, R - x0, B - y0, "stagflation") + tint(L, y0, x0 - L, B - y0, "risk_off");
+  // corner labels
+  const lab = (x, y, anchor, txt, key) =>
+    `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="10.5" font-weight="650" fill="${color(key)}" opacity="0.85">${txt}</text>`;
+  s += lab(L + 8, T + 14, "start", "GOLDILOCKS", "goldilocks") + lab(R - 8, T + 14, "end", "REFLATION", "reflation")
+     + lab(R - 8, B - 8, "end", "STAGFLATION", "stagflation") + lab(L + 8, B - 8, "start", "RISK-OFF", "risk_off");
+  // axes through origin
+  s += `<line x1="${L}" x2="${R}" y1="${y0}" y2="${y0}" stroke="${css("--baseline")}" stroke-width="1"/>`;
+  s += `<line x1="${x0}" x2="${x0}" y1="${T}" y2="${B}" stroke="${css("--baseline")}" stroke-width="1"/>`;
+  s += `<text x="${R}" y="${y0 + 26}" text-anchor="end" font-size="11" fill="${css("--ink-muted")}">inflation (core CPI YoY, vs period median) →</text>`;
+  s += `<text x="${x0 - 8}" y="${T + 4}" text-anchor="end" font-size="11" fill="${css("--ink-muted")}">growth (INDPRO YoY z, vs period median) ↑</text>`;
+
+  const upto = showFull ? months.length - 1 : idx;
+  const from = showFull ? 0 : Math.max(0, idx - 12);
+  // trail segments with age fade
+  for (let i = from + 1; i <= upto; i++) {
+    const a = months[i - 1], b = months[i];
+    const age = showFull ? i / upto : (i - from) / Math.max(1, upto - from);
+    const op = 0.15 + 0.65 * age;
+    s += `<line x1="${qx(a.infl)}" y1="${qy(a.growth)}" x2="${qx(b.infl)}" y2="${qy(b.growth)}"
+          stroke="${color(b.dom)}" stroke-width="2" stroke-linecap="round" opacity="${op.toFixed(2)}"/>`;
+  }
+  // month dots (full-path mode: small dots + quarterly labels)
+  if (showFull) {
+    months.forEach((d, i) => {
+      const r = i === idx ? 0 : 3;
+      if (r) s += `<circle data-i="${d.gi}" cx="${qx(d.infl)}" cy="${qy(d.growth)}" r="${r}"
+                   fill="${color(d.dom)}" opacity="${0.35 + 0.5 * i / months.length}" stroke="${css("--surface-1")}" stroke-width="1"/>`;
+      if (i % 3 === 0) s += `<text x="${qx(d.infl) + 6}" y="${qy(d.growth) - 6}" font-size="9.5" fill="${css("--ink-muted")}">${fmtM(d.m)}</text>`;
+    });
+  }
+  // current dot
+  const c = months[Math.min(idx, months.length - 1)];
+  s += `<circle data-i="${c.gi}" cx="${qx(c.infl)}" cy="${qy(c.growth)}" r="9" fill="${color(c.dom)}"
+        opacity="${confOpacity(c.conf)}" stroke="${css("--surface-1")}" stroke-width="2"/>`;
+  s += `<text x="${qx(c.infl)}" y="${qy(c.growth) - 14}" text-anchor="middle" font-size="11" font-weight="650" fill="${css("--ink-1")}">${fmtM(c.m)}</text>`;
+  s += `</svg>`;
+  return s;
+}
+
+/* ---------- ribbon ---------- */
+const RW = 1040, RH = 190, RP = { t: 26, r: 12, b: 24, l: 40 };
+const rx = i => RP.l + i / (M.length - 1) * (RW - RP.l - RP.r);
+function ribbonSvg() {
+  let s = `<svg id="ribbon-svg" viewBox="0 0 ${RW} ${RH}" width="100%" role="img" aria-label="Stacked regime probabilities by month">`;
+  const H = RH - RP.t - RP.b;
+  // stacked areas
+  const stacks = M.map(d => {
+    let acc = 0; const ys = {};
+    REGIMES.forEach(r => { ys[r.key] = [acc, acc + d.p[r.key]]; acc += d.p[r.key]; });
+    return ys;
+  });
+  REGIMES.forEach(r => {
+    let top = "", bot = "";
+    M.forEach((d, i) => {
+      const [a, b] = stacks[i][r.key];
+      top += `${i ? "L" : "M"}${rx(i).toFixed(1)},${(RP.t + H * (1 - b / 100)).toFixed(1)}`;
+    });
+    for (let i = M.length - 1; i >= 0; i--) {
+      const [a] = stacks[i][r.key];
+      bot += `L${rx(i).toFixed(1)},${(RP.t + H * (1 - a / 100)).toFixed(1)}`;
+    }
+    s += `<path d="${top}${bot}Z" fill="${color(r.key)}" opacity="0.82" stroke="${css("--surface-1")}" stroke-width="1.5"/>`;
+  });
+  // direct label on each regime's widest run
+  REGIMES.forEach(r => {
+    let best = { len: 0 }; let runStart = null;
+    M.forEach((d, i) => {
+      if (d.dom === r.key && runStart === null) runStart = i;
+      const end = d.dom !== r.key || i === M.length - 1;
+      if (runStart !== null && end) {
+        const stop = d.dom === r.key ? i : i - 1;
+        if (stop - runStart >= best.len) best = { len: stop - runStart, mid: Math.round((runStart + stop) / 2) };
+        runStart = null;
+      }
+    });
+    if (best.mid !== undefined) {
+      const [a, b] = stacks[best.mid][r.key];
+      if (b - a > 18) {
+        const y = RP.t + H * (1 - (a + b) / 200);
+        s += `<text x="${rx(best.mid)}" y="${y + 4}" text-anchor="middle" font-size="10.5" font-weight="650" fill="${css("--ink-1")}">${REGIMES.find(q => q.key === r.key).label}</text>`;
+      }
+    }
+  });
+  // confirmed transitions
+  DATA.transitions.forEach(t => {
+    const x = rx(t.i);
+    s += `<line x1="${x}" x2="${x}" y1="${RP.t - 4}" y2="${RP.t + H}" stroke="${css("--ink-1")}" stroke-width="1" stroke-dasharray="3 3" opacity="0.55"/>`;
+    s += `<text x="${x + 3}" y="${RP.t - 8}" font-size="9.5" fill="${css("--ink-2")}">→ ${REGIMES.find(q => q.key === t.to).label}</text>`;
+  });
+  // x ticks
+  M.forEach((d, i) => {
+    if (i % 3 === 0) s += `<text x="${rx(i)}" y="${RH - 6}" text-anchor="middle" font-size="10" fill="${css("--ink-muted")}">${fmtM(d.m)}</text>`;
+  });
+  // scrubber crosshair
+  s += `<line id="scrub" x1="${rx(cur)}" x2="${rx(cur)}" y1="${RP.t - 4}" y2="${RP.t + H + 4}" stroke="${css("--ink-1")}" stroke-width="1.5"/>`;
+  s += `<rect id="ribbon-hit" x="${RP.l}" y="0" width="${RW - RP.l - RP.r}" height="${RH}" fill="transparent" style="cursor:crosshair"/>`;
+  s += `</svg>`;
+  return s;
+}
+
+/* ---------- side panel ---------- */
+function renderSide() {
+  const d = M[cur];
+  document.getElementById("hero-regime").textContent = REGIMES.find(r => r.key === d.dom).label;
+  document.getElementById("hero-regime").style.color = color(d.dom);
+  document.getElementById("hero-sub").textContent = `${fmtM(d.m)} · confidence ${d.conf.toFixed(0)}%` + (d.ambiguous ? " · AMBIGUOUS" : "");
+  document.getElementById("pbars").innerHTML = REGIMES.map(r => `
+    <div class="pbar"><span>${r.label}</span>
+      <span class="track"><span class="fill" style="width:${d.p[r.key]}%;background:${color(r.key)}"></span></span>
+      <span class="val">${d.p[r.key].toFixed(1)}%</span></div>`).join("");
+  let note = `Macro vs period median: growth ${d.growth >= 0 ? "+" : ""}${d.growth.toFixed(2)}, inflation ${d.infl >= 0 ? "+" : ""}${d.infl.toFixed(2)} (abs: z ${d.growth_abs.toFixed(2)}, +${d.infl_abs.toFixed(2)}pp vs 2%)` +
+             (d.macro_asof !== d.m ? ` · macro as of ${fmtM(d.macro_asof)}` : "");
+  if (d.alt) note += ` · public-data variant: ${REGIMES.find(r => r.key === d.alt.dom).label} ${d.alt.conf.toFixed(0)}%`;
+  document.getElementById("macro-note").textContent = note;
+  document.getElementById("readout").textContent = `${fmtM(d.m)} — ${cur + 1}/${M.length}`;
+}
+
+/* ---------- render / modes ---------- */
+function render() {
+  const q = document.getElementById("quadrant");
+  if (mode === "year") {
+    const years = [...new Set(M.map(d => d.m.slice(0, 4)))];
+    q.innerHTML = years.map(y => {
+      const mm = M.filter(d => d.m.startsWith(y));
+      return `<div style="display:inline-block;width:${100 / years.length - 1}%;vertical-align:top">
+        <div style="font-size:12px;color:${css("--ink-2")};margin:0 0 4px 6px;font-weight:650">${y}</div>
+        ${quadrantSvg(mm, mm.length - 1, { full: true })}</div>`;
+    }).join("");
+  } else {
+    q.innerHTML = quadrantSvg(M, cur, { full: mode === "path", trail: mode === "play" });
+  }
+  document.getElementById("ribbon").innerHTML = ribbonSvg();
+  bindRibbon(); bindDots();
+  renderSide();
+}
+
+function setMode(m) {
+  mode = m; stop();
+  ["play", "path", "year"].forEach(k => document.getElementById("btn-" + (k === "play" ? "play" : k)).setAttribute("aria-pressed", String((k === m))));
+  if (m === "play") start(); else render();
+}
+function start() {
+  cur = 0; render();
+  timer = setInterval(() => {
+    cur++;
+    if (cur >= M.length) { stop(); cur = M.length - 1; render(); return; }
+    render();
+    if (DATA.transitions.some(t => t.i === cur)) { clearInterval(timer); setTimeout(() => { if (mode === "play") timer = setInterval(step, 700); }, 1400); }
+  }, 700);
+}
+function step() {
+  cur++;
+  if (cur >= M.length) { stop(); cur = M.length - 1; }
+  render();
+}
+function stop() { if (timer) clearInterval(timer); timer = null; document.getElementById("btn-play").setAttribute("aria-pressed", "false"); }
+
+/* ---------- interaction ---------- */
+const tip = document.getElementById("tooltip");
+function showTip(evt, d) {
+  const alt = d.alt ? `<br><span style="opacity:.75">public-data variant: ${REGIMES.find(r => r.key === d.alt.dom).label} ${d.alt.conf.toFixed(0)}%</span>` : "";
+  tip.innerHTML = `<b>${fmtM(d.m)}</b> — <span style="color:${color(d.dom)};font-weight:650">${REGIMES.find(r => r.key === d.dom).label}</span> ${d.conf.toFixed(0)}%<br>` +
+    REGIMES.map(r => `${r.label} ${d.p[r.key].toFixed(1)}%`).join(" · ") +
+    `<br>growth z ${d.growth >= 0 ? "+" : ""}${d.growth.toFixed(2)} rel (${d.growth_abs.toFixed(2)} abs) · inflation ${d.infl >= 0 ? "+" : ""}${d.infl.toFixed(2)} rel (+${d.infl_abs.toFixed(2)}pp vs 2%)` +
+    (d.macro_asof !== d.m ? ` <span style="opacity:.7">(macro ${fmtM(d.macro_asof)})</span>` : "") + alt;
+  tip.style.display = "block";
+  tip.style.left = Math.min(innerWidth - 280, evt.clientX + 14) + "px";
+  tip.style.top = (evt.clientY + 14) + "px";
+}
+function hideTip() { tip.style.display = "none"; }
+
+function bindRibbon() {
+  const hit = document.getElementById("ribbon-hit");
+  if (!hit) return;
+  const svg = document.getElementById("ribbon-svg");
+  const toIdx = evt => {
+    const r = svg.getBoundingClientRect();
+    const px = (evt.clientX - r.left) / r.width * RW;
+    return Math.max(0, Math.min(M.length - 1, Math.round((px - RP.l) / (RW - RP.l - RP.r) * (M.length - 1))));
+  };
+  hit.addEventListener("mousemove", evt => { const i = toIdx(evt); showTip(evt, M[i]);
+    document.getElementById("scrub").setAttribute("x1", rx(i)); document.getElementById("scrub").setAttribute("x2", rx(i)); });
+  hit.addEventListener("mouseleave", () => { hideTip();
+    document.getElementById("scrub").setAttribute("x1", rx(cur)); document.getElementById("scrub").setAttribute("x2", rx(cur)); });
+  hit.addEventListener("click", evt => { stop(); cur = toIdx(evt); if (mode === "play") mode = "path"; render(); });
+}
+function bindDots() {
+  document.querySelectorAll("#quadrant circle[data-i]").forEach(c => {
+    c.addEventListener("mousemove", evt => showTip(evt, M[+c.dataset.i]));
+    c.addEventListener("mouseleave", hideTip);
+    c.addEventListener("click", () => { stop(); cur = +c.dataset.i; render(); });
+  });
+}
+
+/* ---------- table & legend ---------- */
+function renderTable() {
+  const p = document.getElementById("table-panel");
+  p.innerHTML = `<table class="data"><thead><tr><th>Month</th>${REGIMES.map(r => `<th>${r.label} %</th>`).join("")}<th>Dominant</th><th>Conf %</th><th>Growth (rel)</th><th>Infl (rel)</th></tr></thead><tbody>` +
+    M.map(d => `<tr><td>${d.m}</td>${REGIMES.map(r => `<td>${d.p[r.key].toFixed(1)}</td>`).join("")}<td>${REGIMES.find(r => r.key === d.dom).label}</td><td>${d.conf.toFixed(1)}</td><td>${d.growth.toFixed(2)}</td><td>${d.infl.toFixed(2)}</td></tr>`).join("") +
+    `</tbody></table>`;
+}
+document.getElementById("legend").innerHTML = REGIMES.map(r =>
+  `<span><i style="background:${color(r.key)}"></i>${r.label}</span>`).join("");
+document.getElementById("subtitle").textContent =
+  `Regime probabilities ${fmtM(M[0].m)} – ${fmtM(M[M.length - 1].m)} · macro axes through ${fmtM(DATA.macro_through)} · generated ${DATA.generated}`;
+
+document.getElementById("btn-play").addEventListener("click", () => timer ? (stop(), setMode("path")) : setMode("play"));
+document.getElementById("btn-path").addEventListener("click", () => setMode("path"));
+document.getElementById("btn-year").addEventListener("click", () => setMode("year"));
+document.getElementById("btn-table").addEventListener("click", () => {
+  const p = document.getElementById("table-panel");
+  const on = p.classList.toggle("hidden");
+  document.getElementById("btn-table").setAttribute("aria-pressed", String(!on));
+});
+
+renderTable();
+if (reduced) { mode = "path"; }
+render();
+</script>
+</body>
+</html>
