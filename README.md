@@ -34,6 +34,9 @@ agentic/
 dashboard/
   data/
     regime_history.csv               # running history of monthly regime calls
+  research/
+    build_regime_viz.py              # regenerates the visualization's embedded data
+    regime-visualization.html        # self-contained animated regime quadrant chart
 ```
 
 ## Skills: v1 vs v2
@@ -104,6 +107,28 @@ The collector can also be run standalone:
 cd agentic/servers/fred
 python3 run_regime_snapshot.py --uw auto   # auto|on|off
 ```
+
+## Visualization
+`dashboard/research/regime-visualization.html` is a self-contained,
+no-server-needed animated chart of the regime history: months are plotted on
+a growth × inflation quadrant (growth = 10y z-score of INDPRO YoY, inflation
+= core CPI YoY minus the 2% target, both 3-month smoothed), colored by
+dominant regime, with an "▶ Animate" button that steps month-by-month and
+pauses at confirmed regime transitions (an argmax flip that persists ≥ 2
+months).
+
+`build_regime_viz.py` regenerates the chart's data after a `regime_history.csv`
+update: it reads the CSV, pulls core CPI (`CPILFESL`) and industrial
+production (`INDPRO`) from FRED's keyless CSV endpoint, derives the quadrant
+axes and confirmed transitions, and rewrites the JSON payload embedded
+between the `/*DATA_START*/` and `/*DATA_END*/` markers in the HTML in place.
+It edits the HTML file rather than generating it, so `regime-visualization.html`
+must already exist with those markers before running it:
+```
+cd dashboard/research
+python3 build_regime_viz.py
+```
+Then open `regime-visualization.html` directly in a browser.
 
 ## Cadence
 Monthly, on the 1st (evening IST), after the month-end core PCE release
