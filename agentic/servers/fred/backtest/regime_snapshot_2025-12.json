@@ -1,0 +1,175 @@
+{
+ "meta": {
+  "as_of": "2025-12-01",
+  "backtest": true,
+  "vintage_caveat": "final-vintage fredgraph data truncated by publication lag; not true ALFRED vintages",
+  "month": "2025-12",
+  "uw_mode_requested": "off",
+  "uw_used": false,
+  "uw_skip_reason": "disabled by --uw off",
+  "uw_daily_req_count": null,
+  "fred_source": "fredgraph.csv (keyless)",
+  "vintage_aligned": null,
+  "reference_months": null,
+  "note": "anonymized section is date-free by design; classify from it only",
+  "errors": {}
+ },
+ "anonymized": {
+  "indicators": [
+   {
+    "pillar": "growth",
+    "indicator": "payrolls_3m_annualized",
+    "unit": "%",
+    "value": -0.34,
+    "chg_3m": -0.48,
+    "chg_12m": -0.84,
+    "z_10y": -0.23
+   },
+   {
+    "pillar": "growth",
+    "indicator": "unemployment_rate",
+    "unit": "%",
+    "value": 4.4,
+    "chg_3m": 0.3,
+    "chg_12m": 0.3,
+    "z_10y": -0.11
+   },
+   {
+    "pillar": "growth",
+    "indicator": "sahm_gap",
+    "unit": "pp",
+    "value": 0.23,
+    "chg_3m": 0.0,
+    "chg_12m": -0.3,
+    "z_10y": -0.19
+   },
+   {
+    "pillar": "growth",
+    "indicator": "initial_claims",
+    "unit": "% y/y",
+    "value": 2.19,
+    "chg_3m": 2.62,
+    "chg_12m": 1.64,
+    "z_10y": -0.18
+   },
+   {
+    "pillar": "growth",
+    "indicator": "industrial_production",
+    "unit": "% y/y",
+    "value": 1.76,
+    "chg_3m": -0.16,
+    "chg_12m": 2.75,
+    "z_10y": 0.43
+   },
+   {
+    "pillar": "growth",
+    "indicator": "real_retail_sales",
+    "unit": "% y/y",
+    "value": 1.09,
+    "chg_3m": -0.6,
+    "chg_12m": 1.52,
+    "z_10y": -0.19
+   },
+   {
+    "pillar": "inflation",
+    "indicator": "core_pce",
+    "unit": "% y/y",
+    "value": 2.75,
+    "chg_3m": -0.11,
+    "chg_12m": -0.23,
+    "z_10y": 0.07
+   },
+   {
+    "pillar": "inflation",
+    "indicator": "core_pce_3m_annualized",
+    "unit": "%",
+    "value": 2.6,
+    "chg_3m": -0.39,
+    "chg_12m": -0.43,
+    "z_10y": -0.08
+   },
+   {
+    "pillar": "inflation",
+    "indicator": "headline_cpi",
+    "unit": "% y/y",
+    "value": 3.02,
+    "chg_3m": 0.34,
+    "chg_12m": 0.6,
+    "z_10y": -0.03
+   },
+   {
+    "pillar": "inflation",
+    "indicator": "breakeven_5y5y_fwd",
+    "unit": "%",
+    "value": 2.17,
+    "chg_3m": -0.18,
+    "chg_12m": -0.02,
+    "z_10y": 0.38
+   },
+   {
+    "pillar": "policy",
+    "indicator": "fed_funds_rate",
+    "unit": "%",
+    "value": 3.89,
+    "chg_3m": -0.44,
+    "chg_12m": -0.69,
+    "z_10y": 0.9
+   },
+   {
+    "pillar": "policy",
+    "indicator": "curve_2s10s",
+    "unit": "pp",
+    "value": 0.55,
+    "chg_3m": -0.09,
+    "chg_12m": 0.5,
+    "z_10y": 0.29
+   },
+   {
+    "pillar": "policy",
+    "indicator": "real_10y_yield",
+    "unit": "%",
+    "value": 1.79,
+    "chg_3m": -0.03,
+    "chg_12m": -0.13,
+    "z_10y": 1.17
+   },
+   {
+    "pillar": "stress",
+    "indicator": "hy_oas",
+    "unit": "pp",
+    "value": 2.92,
+    "chg_3m": 0.08,
+    "chg_12m": 0.18,
+    "z_10y": null
+   },
+   {
+    "pillar": "stress",
+    "indicator": "vix_monthly_avg",
+    "unit": "index",
+    "value": 19.77,
+    "chg_3m": 4.02,
+    "chg_12m": 3.75,
+    "z_10y": 0.19
+   },
+   {
+    "pillar": "stress",
+    "indicator": "financial_conditions_nfci",
+    "unit": "index, 0=avg",
+    "value": -0.51,
+    "chg_3m": 0.02,
+    "chg_12m": -0.04,
+    "z_10y": -0.38
+   }
+  ],
+  "market": {
+   "spy_ret_3m_pct": 6.24,
+   "spy_ret_12m_pct": 15.76,
+   "tlt_ret_3m_pct": 5.31,
+   "gld_ret_3m_pct": 21.95,
+   "usd_uup_ret_3m_pct": 3.07,
+   "spy_drawdown_from_52w_high_pct": -0.58,
+   "cyclicals_vs_defensives_3m_pct": 3.32
+  },
+  "positioning": null
+ }
+}
